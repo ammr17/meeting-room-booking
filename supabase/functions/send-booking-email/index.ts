@@ -41,7 +41,7 @@ serve(async (req) => {
   }
 
   try {
-    // 🔐 1️⃣ Fetch bookings + email sent flags
+    // 1️⃣ Fetch bookings + email sent flags
     const { data: bookings, error } = await supabase
       .from("bookings")
       .select(`
@@ -51,6 +51,7 @@ serve(async (req) => {
         approval_email_sent,
         rejection_email_sent,
         cancellation_email_sent,
+        submission_email_sent,
         rooms ( name ),
         time_slots (
           label,
@@ -69,11 +70,12 @@ serve(async (req) => {
 
     const booking = bookings[0];
 
-    // 🔐 2️⃣ Idempotency check
+    // 2️⃣ Idempotency check
     if (
       (emailType === "approved" && booking.approval_email_sent) ||
       (emailType === "rejected" && booking.rejection_email_sent) ||
-      (emailType === "cancelled" && booking.cancellation_email_sent)
+      (emailType === "cancelled" && booking.cancellation_email_sent) ||
+      (emailType === "submitted" && booking.submission_email_sent)
     ) {
       return new Response(
         JSON.stringify({ success: true, skipped: true }),
@@ -86,7 +88,7 @@ serve(async (req) => {
     const name = booking.name;
     const email = booking.email;
 
-    // 🕒 Sort slots
+    // 3️⃣ Sort slots
     const slots = bookings
       .map((b) => b.time_slots)
       .sort((a, b) => a.start_time.localeCompare(b.start_time));
@@ -96,13 +98,11 @@ serve(async (req) => {
     const combinedLabel = `${startTime} - ${endTime}`;
     const detailedSlots = slots.map((s) => s.label).join(", ");
 
-    // 📅 ICS (approved only)
+    // 4️⃣ ICS (approved only)
     let ics: string | undefined;
-
     if (emailType === "approved") {
       const dateStr = date.replace(/-/g, "");
       const format = (t: string) => t.replace(":", "") + "00";
-
       ics = `BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VEVENT
@@ -115,11 +115,11 @@ END:VEVENT
 END:VCALENDAR`;
     }
 
-    // ✉️ Email body
+    // 5️⃣ Email body
     let htmlBody = `<p>Hello ${name},</p>`;
+    const cancelUrl = `http://localhost:5173/cancel?token=${encodeURIComponent(cancelToken)}`;
 
     if (emailType === "approved") {
-      const cancelUrl = `http://localhost:5173/cancel?token=${encodeURIComponent(cancelToken)}`;
       htmlBody += `
         <p>Your booking has been approved.</p>
         <p><strong>Room:</strong> ${room}</p>
@@ -128,28 +128,36 @@ END:VCALENDAR`;
         <p><small>(${detailedSlots})</small></p>
         <p><a href="${cancelUrl}">Cancel this booking</a></p>
       `;
-    }
-
-    if (emailType === "rejected") {
+    } else if (emailType === "rejected") {
       htmlBody += `
         <p>Your booking request was rejected.</p>
         <p><strong>Room:</strong> ${room}</p>
         <p><strong>Date:</strong> ${date}</p>
         <p><strong>Time:</strong> ${combinedLabel}</p>
+        <p>Please contact the administrator if you require further inquiries or have any questions.</p>
       `;
-    }
-
-    if (emailType === "cancelled") {
+    } else if (emailType === "cancelled") {
       htmlBody += `
         <p>Your booking has been cancelled.</p>
-        <p><em>[If you already added it to your calendar, please remove the event manually.]</em></p>
+        <p>[If you already <em>added it to your calendar</em>, please remove the event <strong>manually</strong>.]</p>
         <p><strong>Room:</strong> ${room}</p>
         <p><strong>Date:</strong> ${date}</p>
         <p><strong>Time:</strong> ${combinedLabel}</p>
+        <p>If you didn't make this cancellation, do contact the administrator for further actions.</p>
+      `;
+    } else if (emailType === "submitted") {
+      htmlBody += `
+        <p>Your meeting room booking was successful. It is now <strong>pending approval from the admin</strong>.</p>
+        <p><strong>Room:</strong> ${room}</p>
+        <p><strong>Date:</strong> ${date}</p>
+        <p><strong>Time:</strong> ${combinedLabel}</p>
+        <p><small>(${detailedSlots})</small></p>
+        <p>The admin will review and approve or reject within 5 working days.</p>
+        <p>If you didn't make this request, please <a href="${cancelUrl}">cancel the booking</a> and/or contact the admin for further actions.</p>
       `;
     }
 
-    // 📤 Send email
+    // 6️⃣ Send email
     await resend.emails.send({
       from: "Meeting Rooms <onboarding@resend.dev>",
       to: email,
@@ -158,7 +166,9 @@ END:VCALENDAR`;
           ? "Your meeting room booking is approved"
           : emailType === "rejected"
           ? "Your booking request was rejected"
-          : "Booking cancelled",
+          : emailType === "cancelled"
+          ? "Booking cancelled"
+          : "Booking submitted successfully",
       html: htmlBody,
       attachments:
         emailType === "approved" && ics
@@ -166,13 +176,15 @@ END:VCALENDAR`;
           : [],
     });
 
-    // ✅ 3️⃣ Mark email as sent
+    // 7️⃣ Mark email as sent
     const flagColumn =
       emailType === "approved"
         ? "approval_email_sent"
         : emailType === "rejected"
         ? "rejection_email_sent"
-        : "cancellation_email_sent";
+        : emailType === "cancelled"
+        ? "cancellation_email_sent"
+        : "submission_email_sent";
 
     await supabase
       .from("bookings")

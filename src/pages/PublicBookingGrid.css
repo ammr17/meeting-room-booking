@@ -1,0 +1,21 @@
+.slot {
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+.slot.blocked {
+  background-color: #e74c3c;
+  cursor: not-allowed;
+}
+
+.slot.selected {
+  background-color: #f1c40f;
+}
+
+.slot.disabled {
+  background-color: #eee;
+  pointer-events: none;
+  opacity: 0.6;
+}
