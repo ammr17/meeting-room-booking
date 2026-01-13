@@ -1,6 +1,387 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import styled from "styled-components";
+import { 
+  ArrowLeft, 
+  Check, 
+  Calendar, 
+  Clock, 
+  Users, 
+  User, 
+  Mail, 
+  Building, 
+  AlertCircle,
+  ShieldCheck,
+  Image as ImageIcon
+} from "lucide-react";
 
+// ===== STYLED COMPONENTS =====
+const Container = styled.div`
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+`;
+
+const Header = styled.div`
+  margin-bottom: 2rem;
+`;
+
+const Title = styled.h1`
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #1a3c34;
+  margin-bottom: 0.5rem;
+`;
+
+const Subtitle = styled.p`
+  color: #666;
+  font-size: 1rem;
+`;
+
+const BookingSummaryCard = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e8f5e9;
+`;
+
+const RoomHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+`;
+
+const RoomImage = styled.div`
+  width: 180px;
+  height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0e0;
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+`;
+
+const NoImage = styled.div`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  background: #f9f9f9;
+  
+  svg {
+    margin-bottom: 0.5rem;
+  }
+`;
+
+const RoomInfo = styled.div`
+  flex: 1;
+`;
+
+const RoomName = styled.h3`
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a3c34;
+  margin-bottom: 0.5rem;
+`;
+
+const RoomDetails = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: #666;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+`;
+
+const DetailItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const FacilitiesList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+`;
+
+const FacilityTag = styled.span`
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid #c8e6c9;
+`;
+
+const BookingDetailsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eee;
+`;
+
+const DetailCard = styled.div`
+  padding: 1rem;
+  background: #f8fdf8;
+  border-radius: 8px;
+  border: 1px solid #e8f5e9;
+`;
+
+const DetailLabel = styled.div`
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const DetailValue = styled.div`
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a3c34;
+`;
+
+const FormSection = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+`;
+
+const FormTitle = styled.h3`
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a3c34;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const FormGroup = styled.div`
+  margin-bottom: 1.5rem;
+`;
+
+const Label = styled.label`
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+  }
+  
+  &::placeholder {
+    color: #999;
+  }
+`;
+
+const TermsCard = styled.div`
+  background: #f8fdf8;
+  border: 1.5px solid #e8f5e9;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+`;
+
+const TermsTitle = styled.h4`
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a3c34;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const TermsList = styled.ol`
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #555;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  
+  li {
+    margin-bottom: 0.75rem;
+  }
+`;
+
+const AgreementCheckbox = styled.div`
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  border: 1.5px solid ${props => props.checked ? '#2e7d32' : '#e0e0e0'};
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    border-color: #2e7d32;
+    background: #f8fdf8;
+  }
+`;
+
+const CheckboxLabel = styled.label`
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #333;
+  line-height: 1.5;
+`;
+
+const CustomCheckbox = styled.div`
+  width: 20px;
+  height: 20px;
+  border: 2px solid ${props => props.checked ? '#2e7d32' : '#ddd'};
+  border-radius: 4px;
+  background: ${props => props.checked ? '#2e7d32' : 'white'};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.2s ease;
+  
+  svg {
+    color: white;
+    stroke-width: 3;
+  }
+`;
+
+const ActionBar = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eee;
+`;
+
+const BackButton = styled.button`
+  padding: 0.875rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #666;
+  background: white;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  
+  &:hover {
+    background: #f5f5f5;
+    border-color: #999;
+  }
+`;
+
+const ConfirmButton = styled.button`
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  background: ${props => props.disabled ? '#bdbdbd' : '#1a3c34'};
+  border: none;
+  border-radius: 8px;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  
+  &:hover:not(:disabled) {
+    background: #2e7d32;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+  }
+`;
+
+const LoadingButton = styled.button`
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  background: #2e7d32;
+  border: none;
+  border-radius: 8px;
+  cursor: wait;
+  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+`;
+
+const ErrorMessage = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #d32f2f;
+  background: #ffebee;
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid #ffcdd2;
+  margin-bottom: 1rem;
+`;
+
+const RequiredStar = styled.span`
+  color: #d32f2f;
+  margin-left: 2px;
+`;
+
+const formatDate = (dateString) => {
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  return new Date(dateString).toLocaleDateString('en-US', options);
+};
+
+// ===== MAIN COMPONENT =====
 export default function BookingConfirmation() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,10 +397,16 @@ export default function BookingConfirmation() {
 
   if (!room || !date || !selectedSlots || selectedSlots.length === 0) {
     return (
-      <div style={{ padding: "2rem", textAlign: "center" }}>
-        <p>No booking data found. Please select time slots first.</p>
-        <button onClick={() => navigate("/")}>Back to Booking</button>
-      </div>
+      <Container style={{ textAlign: "center" }}>
+        <ErrorMessage>
+          <AlertCircle size={18} />
+          No booking data found. Please select time slots first.
+        </ErrorMessage>
+        <BackButton onClick={() => navigate("/")} style={{ marginTop: "1rem" }}>
+          <ArrowLeft size={18} />
+          Back to Booking Grid
+        </BackButton>
+      </Container>
     );
   }
 
@@ -35,6 +422,7 @@ export default function BookingConfirmation() {
   const detailedSlots = sortedSlots.map((s) => s.label).join(", ");
 
   const handleBook = async () => {
+    // ORIGINAL VALIDATION FLOW - Only show alert, no state error
     if (!name || !email || !department) {
         alert("Please fill in all your details.");
         return;
@@ -48,139 +436,212 @@ export default function BookingConfirmation() {
     setLoading(true);
 
     try {
-        const response = await fetch(
+      const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-booking`,
         {
-            method: "POST",
-            headers: {
+          method: "POST",
+          headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            },
-            body: JSON.stringify({
+          },
+          body: JSON.stringify({
             room_id: room.id,
             date,
             slot_ids: sortedSlots.map((s) => s.id),
             name,
             email,
             department,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const cancelToken = data.cancelToken;
+
+        // Trigger pending email from frontend
+        try {
+          await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-booking-email`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+            },
+            body: JSON.stringify({
+              emailType: "submitted",
+              cancelToken,
             }),
+          });
+        } catch (err) {
+          console.error("Failed to send submitted booking email:", err);
         }
-        );
-
-        const data = await response.json();
-
-        if (response.ok) {
-            const cancelToken = data.cancelToken;
-
-            // Trigger pending email from frontend
-            try {
-                await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-booking-email`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-                },
-                body: JSON.stringify({
-                    emailType: "submitted",
-                    cancelToken,
-                }),
-                });
-            } catch (err) {
-                console.error("Failed to send submitted booking email:", err);
-            }
-            
-            // Navigate to the Success page and pass booking summary
-            navigate("/success", {
-                state: {
-                room,
-                date,
-                slots: sortedSlots,
-                combinedLabel,
-                detailedSlots,
-                name,
-                email,
-                department,
-                cancelToken: data.cancelToken, 
-                },
-            });
-            } else {
-            alert("Booking failed: " + (data.error || "Unknown error"));
-        }
+        
+        // Navigate to the Success page and pass booking summary
+        navigate("/success", {
+          state: {
+            room,
+            date,
+            slots: sortedSlots,
+            combinedLabel,
+            detailedSlots,
+            name,
+            email,
+            department,
+            cancelToken: data.cancelToken, 
+          },
+        });
+      } else {
+        alert("Booking failed: " + (data.error || "Unknown error. Please try again."));
+      }
     } catch (err) {
-        console.error(err);
-        alert("Booking failed. Check console for details.");
+      console.error(err);
+      alert("Booking failed. Please check your connection and try again.");
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div style={{ padding: "2rem", maxWidth: "600px", margin: "0 auto" }}>
-      <h2>Booking Details</h2>
+    <Container>
+      <Header>
+        <Title>Confirm Your Booking</Title>
+        <Subtitle>Review your booking details and provide your information</Subtitle>
+      </Header>
 
-      <div style={{ marginBottom: "1rem" }}>
-        <p>
-          <strong>Room:</strong> {room.name} ({room.capacity} pax)
-        </p>
-        <p>
-          <strong>Date:</strong> {date}
-        </p>
-        <p>
-          <strong>Time:</strong> {combinedLabel}
-        </p>
-        <p>
-          <small>({detailedSlots})</small>
-        </p>
-      </div>
+      <BookingSummaryCard>
+        <RoomHeader>
+          <RoomImage>
+            {room.image_url ? (
+              <img 
+                src={room.image_url} 
+                alt={room.name} 
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.parentElement.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; color: #999; background: #f9f9f9;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                      </svg>
+                      <span style="font-size: 0.75rem; margin-top: 0.5rem;">No Image</span>
+                    </div>
+                  `;
+                }}
+              />
+            ) : (
+              <NoImage>
+                <ImageIcon size={24} />
+                <span style={{ fontSize: '0.75rem' }}>No Image Available</span>
+              </NoImage>
+            )}
+          </RoomImage>
+          
+          <RoomInfo>
+            <RoomName>{room.name}</RoomName>
+            <RoomDetails>
+              <DetailItem>
+                <Users size={14} />
+                {room.capacity} pax capacity
+              </DetailItem>
+            </RoomDetails>
+            
+            {room.facilities && room.facilities.length > 0 && (
+              <FacilitiesList>
+                {room.facilities.map((f) => (
+                  <FacilityTag key={f}>{f.toUpperCase()}</FacilityTag>
+                ))}
+              </FacilitiesList>
+            )}
+          </RoomInfo>
+        </RoomHeader>
 
-      <div style={{ marginBottom: "1rem" }}>
-        <label>
-          Name: <br />
-          <input
+        <BookingDetailsGrid>
+          <DetailCard>
+            <DetailLabel>
+              <Calendar size={14} />
+              Date
+            </DetailLabel>
+            <DetailValue>{formatDate(date)}</DetailValue>
+          </DetailCard>
+
+          <DetailCard>
+            <DetailLabel>
+              <Clock size={14} />
+              Time Slot
+            </DetailLabel>
+            <DetailValue>{combinedLabel}</DetailValue>
+            <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '0.25rem' }}>
+              {detailedSlots}
+            </div>
+          </DetailCard>
+
+          <DetailCard>
+            <DetailLabel>
+              <Clock size={14} />
+              Duration
+            </DetailLabel>
+            <DetailValue>
+              {selectedSlots.length} hour{selectedSlots.length > 1 ? 's' : ''}
+            </DetailValue>
+          </DetailCard>
+        </BookingDetailsGrid>
+      </BookingSummaryCard>
+
+      <FormSection>
+        <FormTitle>
+          <User size={18} />
+          Your Information
+        </FormTitle>
+
+        <FormGroup>
+          <Label>
+            <User size={14} />
+            Full Name <RequiredStar>*</RequiredStar>
+          </Label>
+          <Input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            style={{ width: "100%", padding: "6px" }}
+            placeholder="Enter your full name"
           />
-        </label>
-      </div>
+        </FormGroup>
 
-      <div style={{ marginBottom: "1rem" }}>
-        <label>
-          Email: <br />
-          <input
+        <FormGroup>
+          <Label>
+            <Mail size={14} />
+            Email Address <RequiredStar>*</RequiredStar>
+          </Label>
+          <Input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{ width: "100%", padding: "6px" }}
+            placeholder="Enter your UUM email address"
           />
-        </label>
-      </div>
+        </FormGroup>
 
-      <div style={{ marginBottom: "1rem" }}>
-        <label>
-          Department: <br />
-          <input
+        <FormGroup>
+          <Label>
+            <Building size={14} />
+            Department/Unit <RequiredStar>*</RequiredStar>
+          </Label>
+          <Input
             type="text"
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            style={{ width: "100%", padding: "6px" }}
+            placeholder="e.g., Faculty of Business, Registry Department"
           />
-        </label>
-      </div>
+        </FormGroup>
+      </FormSection>
 
-      <div
-        style={{
-          border: "1px solid #ccc",
-          borderRadius: "6px",
-          padding: "1rem",
-          marginBottom: "1.5rem",
-          background: "#f9f9f9",
-          fontSize: "14px",
-        }}
-      >
-        <strong>Terms & Conditions</strong>
-        <ol style={{ marginTop: "0.5rem", paddingLeft: "1.2rem" }}>
+      <TermsCard>
+        <TermsTitle>
+          <ShieldCheck size={18} />
+          Terms & Conditions
+        </TermsTitle>
+        
+        <TermsList>
           <li>
             Users should use the facilities & equipment with care. No facilities or
             equipment are to be removed from the designated rooms.
@@ -190,48 +651,70 @@ export default function BookingConfirmation() {
             Users must make sure the rooms are clean and not to leave any rubbish in
             the rooms.
           </li>
-        </ol>
+          <li>
+            Booking confirmation is subject to availability and approval by the 
+            facility management.
+          </li>
+          <li>
+            Cancellations must be made at least 2 hours before the scheduled time.
+          </li>
+        </TermsList>
 
-        <div style={{ marginTop: "1rem" }}>
-          <label style={{ display: "flex", gap: "8px", cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-            />
-            <span>
-              By clicking <strong>Confirm</strong>, I agree that:
-              <br />
-              1. I have read and accepted the Terms & Conditions above.
-              <br />
-              2. I am a UUM staff or student.
-            </span>
-          </label>
-        </div>
-      </div>
+        <AgreementCheckbox 
+          checked={agreed}
+          onClick={() => setAgreed(!agreed)}
+        >
+          <CheckboxLabel>
+            <CustomCheckbox checked={agreed}>
+              {agreed && <Check size={14} />}
+            </CustomCheckbox>
+            <div>
+              <div style={{ fontWeight: '500', marginBottom: '0.25rem' }}>
+                I agree to the Terms & Conditions
+              </div>
+              <div style={{ color: '#666', fontSize: '0.75rem' }}>
+                By confirming, I acknowledge that I have read and accepted all terms above,
+                and confirm that I am a UUM staff member or student.
+              </div>
+            </div>
+          </CheckboxLabel>
+        </AgreementCheckbox>
+      </TermsCard>
 
-      <button onClick={() => navigate("/")} 
-          style={{
-          padding: "10px 20px",
-          fontSize: "16px",
-          cursor: "pointer",
-        }}
-      >
-        Back
-      </button>
-      
-      <button
-        onClick={handleBook}
-        disabled={loading || !agreed}
-        style={{
-          padding: "10px 20px",
-          fontSize: "16px",
-          cursor: agreed ? "pointer" : "not-allowed",
-          opacity: agreed ? 1 : 0.6,
-        }}
-      >
-        {loading ? "Submitting..." : "Confirm"}
-      </button>
-    </div>
+      <ActionBar>
+        <BackButton onClick={() => navigate("/")}>
+          <ArrowLeft size={18} />
+          Back to Booking
+        </BackButton>
+
+        {loading ? (
+          <LoadingButton disabled>
+            <div className="spinner" style={{
+              width: '16px',
+              height: '16px',
+              border: '2px solid rgba(255,255,255,0.3)',
+              borderTopColor: 'white',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite'
+            }} />
+            Processing...
+          </LoadingButton>
+        ) : (
+          <ConfirmButton
+            disabled={!agreed || loading}
+            onClick={handleBook}
+          >
+            <Check size={18} />
+            Confirm Booking
+          </ConfirmButton>
+        )}
+      </ActionBar>
+
+      <style jsx="true">{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+    </Container>
   );
 }
