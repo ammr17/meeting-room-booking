@@ -204,7 +204,7 @@ const UserInfoCard = styled.div`
 `;
 
 const StatusCard = styled.div`
-  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  background: linear-gradient(135deg, #e8f5e9, #d1e5d1);
   border-radius: 12px;
   padding: 1.5rem;
   margin: 2rem 0;
@@ -323,7 +323,7 @@ export default function BookingSuccess() {
         <Title>Booking Submitted Successfully!</Title>
         <Subtitle>Your meeting room booking request has been received</Subtitle>
         <p style={{ color: '#666', fontSize: '0.875rem' }}>
-          Booking Reference: {cancelToken ? cancelToken.substring(0, 12).toUpperCase() : 'N/A'}
+          Booking Reference: {cancelToken ? cancelToken.toUpperCase() : 'N/A'}
         </p>
       </SuccessHeader>
 

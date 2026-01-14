@@ -578,9 +578,9 @@ export default function RoomBookingDetail() {
       <Header>
         <BackButton onClick={() => navigate("/")}>
           <ChevronLeft size={16} />
-          Back to All Rooms
+          Back to Main Page
         </BackButton>
-        <Title>Book {room.name}</Title>
+        <Title>{room.name}</Title>
       </Header>
 
       <RoomInfoCard>
@@ -784,7 +784,7 @@ export default function RoomBookingDetail() {
         <ButtonContainer>
           <SecondaryButton onClick={() => navigate("/")}>
             <ArrowLeft size={18} />
-            Back to All Rooms
+            Back 
           </SecondaryButton>
           
           <BookButton

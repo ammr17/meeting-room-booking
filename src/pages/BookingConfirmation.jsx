@@ -199,7 +199,7 @@ const Label = styled.label`
 `;
 
 const Input = styled.input`
-  width: 100%;
+  width: 95%;
   padding: 0.875rem 1rem;
   border: 1.5px solid #e0e0e0;
   border-radius: 8px;
@@ -611,13 +611,13 @@ export default function BookingConfirmation() {
         <FormGroup>
           <Label>
             <Mail size={14} />
-            Email Address <RequiredStar>*</RequiredStar>
+            Email <RequiredStar>*</RequiredStar>
           </Label>
           <Input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your UUM email address"
+            placeholder="Enter your email address"
           />
         </FormGroup>
 
@@ -684,7 +684,7 @@ export default function BookingConfirmation() {
       <ActionBar>
         <BackButton onClick={() => navigate("/")}>
           <ArrowLeft size={18} />
-          Back to Booking
+          Back
         </BackButton>
 
         {loading ? (

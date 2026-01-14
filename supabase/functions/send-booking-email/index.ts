@@ -152,6 +152,7 @@ END:VCALENDAR`;
         <p><strong>Date:</strong> ${date}</p>
         <p><strong>Time:</strong> ${combinedLabel}</p>
         <p><small>(${detailedSlots})</small></p>
+        <p><small>Booking Reference: ${cancelToken}</small></p>
         <p>The admin will review and approve or reject within 5 working days.</p>
         <p>If you didn't make this request, please <a href="${cancelUrl}">cancel the booking</a> and/or contact the admin for further actions.</p>
       `;

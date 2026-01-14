@@ -543,7 +543,7 @@ export default function PublicBookingGrid() {
           <FilterGroup>
             <FilterLabel>
               <Calendar size={16} />
-              Select Date
+              Date
             </FilterLabel>
             <DateInput
               type="date"
@@ -562,7 +562,7 @@ export default function PublicBookingGrid() {
               min="1"
               value={filterPax}
               onChange={(e) => setFilterPax(e.target.value)}
-              placeholder="E.g.: 10"
+              placeholder="e.g.: 10"
             />
           </FilterGroup>
         </FilterRow>
@@ -589,7 +589,7 @@ export default function PublicBookingGrid() {
 
       {loading ? (
         <LoadingMessage>
-          <div style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>⏳</div>
+          <div style={{ fontSize: '1.5rem', marginBottom: '1rem' }}></div>
           Loading availability for {formatDate(date)}...
         </LoadingMessage>
       ) : (
