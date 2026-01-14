@@ -117,7 +117,7 @@ END:VCALENDAR`;
 
     // 5️⃣ Email body
     let htmlBody = `<p>Hello ${name},</p>`;
-    const cancelUrl = `http://localhost:5173/cancel?token=${encodeURIComponent(cancelToken)}`;
+    const cancelUrl = `https://meeting-room-booking-indol.vercel.app/cancel?token=${encodeURIComponent(cancelToken)}`;
 
     if (emailType === "approved") {
       htmlBody += `
