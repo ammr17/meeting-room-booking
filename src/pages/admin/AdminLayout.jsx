@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { Outlet, useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import { Loader2, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 
 // ===== STYLED COMPONENTS =====
 // // DARK MODE
@@ -23,14 +23,15 @@ import { Loader2, Shield } from "lucide-react";
 //   color: var(--admin-text);
 //   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 // `;
+
 // LIGHT MODE
 const AdminTheme = styled.div`
-  --admin-bg: #f8fafc;           /* Light background */
-  --admin-card: #ffffff;         /* White cards */
-  --admin-text: #1e293b;         /* Dark text */
-  --admin-text-secondary: #64748b; /* Medium gray text */
-  --admin-border: #e2e8f0;       /* Light border */
-  --admin-primary: #2e7d32;      /* Keep your green */
+  --admin-bg: #f8fafc;          
+  --admin-card: #ffffff;      
+  --admin-text: #1e293b;         
+  --admin-text-secondary: #64748b; 
+  --admin-border: #e2e8f0;      
+  --admin-primary: #2e7d32;      
   --admin-primary-light: rgba(46, 125, 50, 0.1);
   --admin-success: #22c55e;
   --admin-warning: #f59e0b;
@@ -94,7 +95,7 @@ export default function AdminLayout() {
 
     const checkAdmin = async () => {
       try {
-        // 1️⃣ Get session FIRST (important)
+        // Get session
         const {
           data: { session },
         } = await supabase.auth.getSession();
@@ -107,7 +108,7 @@ export default function AdminLayout() {
           return;
         }
 
-        // 2️⃣ Check admin table
+        // Check admin table
         const { data: admin, error } = await supabase
           .from("admins")
           .select("id")
@@ -123,7 +124,7 @@ export default function AdminLayout() {
           return;
         }
 
-        // 3️⃣ Success
+        // Success
         if (mounted) {
           setIsAdmin(true);
           setLoading(false);

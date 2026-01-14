@@ -10,7 +10,6 @@ import {
   MapPin,
   Check,
   X,
-  Filter,
   AlertCircle,
   Building,
   ChevronLeft

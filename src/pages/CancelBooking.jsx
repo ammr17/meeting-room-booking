@@ -29,7 +29,7 @@ export default function CancelBooking() {
           return;
         }
 
-        // 2️⃣ If nothing was updated → already cancelled OR invalid token
+        // If nothing was updated, already cancelled OR invalid token
         if (!updatedRows || updatedRows.length === 0) {
           // Check if token exists at all
           const { data: existing } = await supabase
@@ -46,7 +46,7 @@ export default function CancelBooking() {
           return;
         }
 
-        // 3️⃣ Trigger cancellation email (edge function handles idempotency)
+        // Trigger cancellation email
         try {
           await fetch(
             `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-booking-email`,
@@ -64,10 +64,8 @@ export default function CancelBooking() {
           );
         } catch (e) {
           console.error("Cancellation email failed:", e);
-          // Do NOT block UI
         }
 
-        // 4️⃣ Success UI
         setStatus("success");
       } catch (err) {
         console.error(err);

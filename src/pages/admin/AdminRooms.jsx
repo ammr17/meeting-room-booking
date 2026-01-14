@@ -12,19 +12,14 @@ import {
   X,
   Edit2,
   Save,
-  Trash2,
-  Filter,
-  Search,
   Power,
   PowerOff,
   Loader2,
   AlertCircle,
   Grid,
-  List,
   RefreshCw,
   Upload,
   Image as ImageIcon,
-  Eye
 } from "lucide-react";
 
 // ===== STYLED COMPONENTS =====
@@ -222,7 +217,6 @@ const FormInput = styled.input`
   }
 `;
 
-// Image Upload Component
 const ImageUploadContainer = styled.div`
   grid-column: 1 / -1;
 `;
@@ -615,7 +609,6 @@ const CancelEditButton = styled.button`
   }
 `;
 
-// Modal Components
 const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
@@ -812,7 +805,6 @@ export default function AdminRooms() {
     setLoading(false);
   };
 
-  // Handle image file selection
   const handleImageSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -827,7 +819,6 @@ export default function AdminRooms() {
     }
   };
 
-  // Remove selected image
   const removeImage = () => {
     setImageFile(null);
     setImagePreview(null);
@@ -855,7 +846,6 @@ export default function AdminRooms() {
     return data.publicUrl;
   };
 
-  // Validate form
   const validateRoomForm = () => {
     if (!newRoom.name || !newRoom.capacity || !newRoom.location) {
       alert("Please fill in all required fields.");
@@ -868,14 +858,12 @@ export default function AdminRooms() {
     return true;
   };
 
-  // Show confirm add modal
   const handleAddRoomClick = () => {
     if (validateRoomForm()) {
       setConfirmAddModalOpen(true);
     }
   };
 
-  // Add Room
   const handleAddRoom = async () => {
     setAddingRoom(true);
     setConfirmAddModalOpen(false);
@@ -924,7 +912,6 @@ export default function AdminRooms() {
     }
   };
 
-  // Edit Room
   const handleUpdateRoom = async (id) => {
     if (!editRoom.name || !editRoom.capacity || !editRoom.location) {
       alert("Please fill in all required fields.");
@@ -961,14 +948,12 @@ export default function AdminRooms() {
     }
   };
 
-  // Handle toggle button click
   const handleToggleClick = (room) => {
     setSelectedRoom(room);
     setToggleAction(room.is_active ? "deactivate" : "activate");
     setToggleModalOpen(true);
   };
 
-  // Toggle Active with modal confirmation
   const toggleActive = async () => {
     try {
       await supabase

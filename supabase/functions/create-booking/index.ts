@@ -13,7 +13,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -38,10 +37,10 @@ serve(async (req) => {
   }
 
   try {
-    // 1️⃣ Generate cancel token for this booking
+    // Generate cancel token for this booking
     const cancelToken = crypto.randomUUID();
 
-    // 2️⃣ Insert a booking row per slot
+    // Insert a booking row per slot
     const inserts = slot_ids.map((slot_id) => ({
       room_id,
       booking_date: date,
@@ -62,7 +61,6 @@ serve(async (req) => {
       );
     }
 
-    // 3️⃣ Success response
     return new Response(
       JSON.stringify({ success: true, cancelToken }),
       { status: 200, headers: corsHeaders }

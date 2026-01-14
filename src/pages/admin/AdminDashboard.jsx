@@ -357,7 +357,6 @@ const getTimeAgo = (timestamp) => {
   const malaysiaTime = new Date(utcDate.getTime() + (8 * 60 * 60 * 1000)); // Add 8 hours
   const now = new Date();
   
-  // Get current time in Malaysia timezone
   const malaysiaNow = new Date(now.getTime());
   
   const diff = Math.floor((malaysiaNow - malaysiaTime) / 1000);

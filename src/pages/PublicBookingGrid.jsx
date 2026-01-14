@@ -229,10 +229,10 @@ const TimeSlotCell = styled.td`
   position: relative;
   border-right: 1px solid #e0e0e0;
   background: ${props => {
-    if (props.blocked) return '#ffcdd2'; // Bright red for blocked
-    if (props.selected) return '#ffecb3'; // Bright yellow for selected
-    if (props.disabled || props.past) return '#eeeeee'; // Gray for disabled/past
-    return '#c8e6c9'; // Bright green for available
+    if (props.blocked) return '#ffcdd2'; 
+    if (props.selected) return '#ffecb3';
+    if (props.disabled || props.past) return '#eeeeee'; 
+    return '#c8e6c9'; 
   }};
   opacity: ${props => (props.disabled || props.past) ? 0.7 : 1};
   
@@ -248,7 +248,7 @@ const TimeSlotCell = styled.td`
       if (props.clickable) {
         if (props.blocked) return '#ffcdd2';
         if (props.selected) return '#ffd54f';
-        return '#a5d6a7'; // Even brighter green on hover
+        return '#a5d6a7'; 
       }
       return '';
     }};
@@ -522,7 +522,6 @@ export default function PublicBookingGrid() {
     setError("");
   };
 
-  // Facility filter click handler
   const handleFacilityClick = (facility) => {
     if (selectedFacilities.includes(facility)) {
       setSelectedFacilities(selectedFacilities.filter((sf) => sf !== facility));

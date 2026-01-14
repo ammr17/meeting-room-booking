@@ -422,7 +422,6 @@ export default function BookingConfirmation() {
   const detailedSlots = sortedSlots.map((s) => s.label).join(", ");
 
   const handleBook = async () => {
-    // ORIGINAL VALIDATION FLOW - Only show alert, no state error
     if (!name || !email || !department) {
         alert("Please fill in all your details.");
         return;
@@ -460,7 +459,6 @@ export default function BookingConfirmation() {
       if (response.ok) {
         const cancelToken = data.cancelToken;
 
-        // Trigger pending email from frontend
         try {
           await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-booking-email`, {
             method: "POST",
@@ -477,7 +475,6 @@ export default function BookingConfirmation() {
           console.error("Failed to send submitted booking email:", err);
         }
         
-        // Navigate to the Success page and pass booking summary
         navigate("/success", {
           state: {
             room,

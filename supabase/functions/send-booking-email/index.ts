@@ -41,7 +41,7 @@ serve(async (req) => {
   }
 
   try {
-    // 1️⃣ Fetch bookings + email sent flags
+    // Fetch bookings + email sent flags
     const { data: bookings, error } = await supabase
       .from("bookings")
       .select(`
@@ -70,7 +70,7 @@ serve(async (req) => {
 
     const booking = bookings[0];
 
-    // 2️⃣ Idempotency check
+    // Idempotency check
     if (
       (emailType === "approved" && booking.approval_email_sent) ||
       (emailType === "rejected" && booking.rejection_email_sent) ||
@@ -88,7 +88,7 @@ serve(async (req) => {
     const name = booking.name;
     const email = booking.email;
 
-    // 3️⃣ Sort slots
+    // Sort slots
     const slots = bookings
       .map((b) => b.time_slots)
       .sort((a, b) => a.start_time.localeCompare(b.start_time));
@@ -98,7 +98,7 @@ serve(async (req) => {
     const combinedLabel = `${startTime} - ${endTime}`;
     const detailedSlots = slots.map((s) => s.label).join(", ");
 
-    // 4️⃣ ICS (approved only)
+    // ICS (approved only)
     let ics: string | undefined;
     if (emailType === "approved") {
       const dateStr = date.replace(/-/g, "");
@@ -115,7 +115,7 @@ END:VEVENT
 END:VCALENDAR`;
     }
 
-    // 5️⃣ Email body
+    // Email body
     let htmlBody = `<p>Hello ${name},</p>`;
     const cancelUrl = `https://uumspace.vercel.app/cancel?token=${encodeURIComponent(cancelToken)}`;
 
@@ -158,7 +158,7 @@ END:VCALENDAR`;
       `;
     }
 
-    // 6️⃣ Send email
+    // Send email
     await resend.emails.send({
       from: "UUM Space Booking <onboarding@resend.dev>",
       to: email,
@@ -177,7 +177,7 @@ END:VCALENDAR`;
           : [],
     });
 
-    // 7️⃣ Mark email as sent
+    // Mark email as sent
     const flagColumn =
       emailType === "approved"
         ? "approval_email_sent"

@@ -29,12 +29,12 @@ import { Lock, Mail, Shield, Building } from "lucide-react";
 
 // LIGHT MODE
 const AdminTheme = styled.div`
-  --admin-bg: #f8fafc;           /* Light background */
-  --admin-card: #ffffff;         /* White cards */
-  --admin-text: #1e293b;         /* Dark text */
-  --admin-text-secondary: #64748b; /* Medium gray text */
-  --admin-border: #e2e8f0;       /* Light border */
-  --admin-primary: #2e7d32;      /* Keep your green */
+  --admin-bg: #f8fafc;         
+  --admin-card: #ffffff;    
+  --admin-text: #1e293b;     
+  --admin-text-secondary: #64748b;
+  --admin-border: #e2e8f0;   
+  --admin-primary: #2e7d32;     
   --admin-primary-light: rgba(46, 125, 50, 0.1);
   --admin-success: #22c55e;
   --admin-warning: #f59e0b;
@@ -223,7 +223,6 @@ const Footer = styled.div`
   box-sizing: border-box; /* Fix: Include padding in width */
 `;
 
-// Global style to remove default margins
 const GlobalStyle = styled.div`
   * {
     margin: 0;

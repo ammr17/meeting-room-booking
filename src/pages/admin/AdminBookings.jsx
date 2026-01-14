@@ -20,7 +20,6 @@ import {
   Eye,
   FileText,
   Hash,
-  MapPin
 } from "lucide-react";
 
 // ===== STYLED COMPONENTS =====
@@ -483,7 +482,6 @@ const BookingCount = styled.div`
   border-bottom: 1px solid var(--admin-border);
 `;
 
-// Modal Components (copied from AdminCalendar)
 const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
@@ -626,7 +624,6 @@ const CloseModalButton = styled(ActionButton)`
   }
 `;
 
-// Confirmation Modal Components
 const ConfirmModalContent = styled.div`
   background: var(--admin-card);
   border-radius: 12px;
@@ -877,9 +874,9 @@ export default function AdminBookings() {
       );
     }
 
-    // Sort by created_at instead of booking_date
+    // Sort by created_at
     result.sort((a, b) => {
-      const dateA = new Date(a.createdAt || a.bookingDate); // Fallback to booking_date if created_at is missing
+      const dateA = new Date(a.createdAt || a.bookingDate);
       const dateB = new Date(b.createdAt || b.bookingDate);
       
       return sortAsc
@@ -905,10 +902,8 @@ export default function AdminBookings() {
           prev.map((b) => (b.cancelToken === cancelToken ? { ...b, status: newStatus } : b))
         );
 
-        // Close confirmation modal
         setConfirmModalOpen(false);
 
-        // Trigger email via edge function
         try {
           await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-booking-email`, {
             method: "POST",
@@ -936,14 +931,12 @@ export default function AdminBookings() {
     setCancelSearch("");
   };
 
-  // Handle approve/reject button click
   const handleActionClick = (booking, type) => {
     setSelectedBooking(booking);
     setActionType(type);
     setConfirmModalOpen(true);
   };
 
-  // Handle view button click
   const handleViewClick = (booking) => {
     setSelectedBooking(booking);
     setViewModalOpen(true);

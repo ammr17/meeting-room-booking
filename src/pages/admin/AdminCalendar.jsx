@@ -20,10 +20,7 @@ import {
   ChevronRight,
   Grid,
   List,
-  Loader2,
   User,
-  Mail,
-  MapPin,
   Hash,
   Check,
   RotateCcw
@@ -482,7 +479,6 @@ const DateDisplay = styled.div`
   text-align: center;
 `;
 
-// Custom Calendar styles with FIXED header
 const CalendarStyles = styled.div`
   .rbc-calendar {
     background: transparent;
@@ -615,10 +611,9 @@ export default function AdminCalendar() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState(null);
 
-  // Ref to track if we're in the middle of a view change workaround
+  // Ref to track if in the middle of a view change workaround
   const isRefreshingView = useRef(false);
 
-  // Fetch bookings from DB
   const fetchBookings = async () => {
     setLoading(true);
     try {
@@ -652,7 +647,6 @@ export default function AdminCalendar() {
     fetchBookings();
   }, []);
 
-  // Apply filters to bookings
   const applyFilters = () => {
     const filtered = allBookings.filter((b) => {
       const matchesRoom = appliedRoomFilter ? b.rooms?.name === appliedRoomFilter : true;
@@ -705,7 +699,6 @@ export default function AdminCalendar() {
     setEvents(eventsData);
   }, [filteredBookings]);
 
-  // Handle apply filters button click
   const handleApplyFilters = () => {
     setAppliedRoomFilter(roomFilter);
     setAppliedStatusFilter(statusFilter);
@@ -714,7 +707,6 @@ export default function AdminCalendar() {
     forceCalendarRefresh();
   };
 
-  // Handle clear filters button click
   const handleClearFilters = () => {
     setRoomFilter("");
     setStatusFilter("");
@@ -725,13 +717,11 @@ export default function AdminCalendar() {
     forceCalendarRefresh();
   };
 
-  // Handle refresh data button click
   const handleRefreshData = () => {
     fetchBookings();
     handleClearFilters();
   };
 
-  // Force calendar refresh by temporarily changing view
   const forceCalendarRefresh = () => {
     if (isRefreshingView.current) return;
     
@@ -751,7 +741,6 @@ export default function AdminCalendar() {
     }, 50);
   };
 
-  // Calculate statistics based on current view and date
   const getViewStatistics = useMemo(() => {
     let startDate, endDate;
     
@@ -785,7 +774,6 @@ export default function AdminCalendar() {
     };
   }, [events, view, date]);
 
-  // Event style by status
   const eventStyleGetter = (event) => {
     let backgroundColor = "#f59e0b"; // pending
     let borderColor = "#f59e0b";
@@ -814,7 +802,6 @@ export default function AdminCalendar() {
     };
   };
 
-  // Show modal on event click
   const handleSelectEvent = (event) => {
     setSelectedBooking(event);
     setModalOpen(true);
@@ -854,7 +841,6 @@ export default function AdminCalendar() {
     setDate(newDate);
   };
 
-  // Format date for display
   const formatDateDisplay = () => {
     if (view === "month") {
       return format(date, "MMMM yyyy");
@@ -868,7 +854,6 @@ export default function AdminCalendar() {
     }
   };
 
-  // Format view range for stats
   const formatViewRange = () => {
     const { startDate, endDate } = getViewStatistics.viewRange;
     
@@ -884,7 +869,6 @@ export default function AdminCalendar() {
   // Check if filters have been changed but not applied
   const filtersChanged = roomFilter !== appliedRoomFilter || statusFilter !== appliedStatusFilter;
 
-  // Handle view change with workaround for calendar refresh
   const handleViewChange = (newView) => {
     if (isRefreshingView.current) return;
     setView(newView);
