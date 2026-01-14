@@ -771,6 +771,7 @@ const groupBookings = (rows) => {
         email: row.email,
         department: row.department,
         status: row.status,
+        createdAt: row.created_at,
         slots: [],
       };
     }
@@ -844,6 +845,7 @@ export default function AdminBookings() {
         .from("bookings")
         .select(`
           booking_date,
+          created_at,
           status,
           name,
           email,
@@ -852,7 +854,7 @@ export default function AdminBookings() {
           rooms ( name ),
           time_slots ( label, start_time, end_time )
         `)
-        .order("booking_date", { ascending: false });
+        .order("created_at", { ascending: true });
 
       if (data) setBookings(groupBookings(data));
       if (roomsData) setRooms(roomsData);
@@ -875,12 +877,16 @@ export default function AdminBookings() {
       );
     }
 
-    // Sort by booking date
-    result.sort((a, b) =>
-      sortAsc
-        ? a.bookingDate.localeCompare(b.bookingDate)
-        : b.bookingDate.localeCompare(a.bookingDate)
-    );
+    // Sort by created_at instead of booking_date
+    result.sort((a, b) => {
+      const dateA = new Date(a.createdAt || a.bookingDate); // Fallback to booking_date if created_at is missing
+      const dateB = new Date(b.createdAt || b.bookingDate);
+      
+      return sortAsc
+        ? dateA - dateB  // Oldest first
+        : dateB - dateA; // Newest first (default)
+    });
+
 
     setFiltered(result);
   };
@@ -1000,7 +1006,7 @@ export default function AdminBookings() {
           <FilterGroup>
             <FilterLabel>
               <Calendar size={14} />
-              Date
+              Booking Date
             </FilterLabel>
             <Input
               type="date"
@@ -1029,7 +1035,7 @@ export default function AdminBookings() {
         <ActionButtons>
           <SortButton onClick={() => setSortAsc(!sortAsc)}>
             {sortAsc ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            Sort by Date {sortAsc ? "Oldest First" : "Newest First"}
+            Sort by Date Created {sortAsc ? "Oldest First" : "Newest First"}
           </SortButton>
           
           <RefreshButton onClick={fetchBookings}>
@@ -1061,7 +1067,7 @@ export default function AdminBookings() {
             <Table>
               <TableHeader>
                 <tr>
-                  <TableHeaderCell>Date</TableHeaderCell>
+                  <TableHeaderCell>Booking Date</TableHeaderCell>
                   <TableHeaderCell>Room</TableHeaderCell>
                   <TableHeaderCell>Time Slot</TableHeaderCell>
                   <TableHeaderCell>User Details</TableHeaderCell>
