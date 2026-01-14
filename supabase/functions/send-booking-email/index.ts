@@ -117,7 +117,7 @@ END:VCALENDAR`;
 
     // 5️⃣ Email body
     let htmlBody = `<p>Hello ${name},</p>`;
-    const cancelUrl = `https://meeting-room-booking-indol.vercel.app/cancel?token=${encodeURIComponent(cancelToken)}`;
+    const cancelUrl = `https://uumspace.vercel.app/cancel?token=${encodeURIComponent(cancelToken)}`;
 
     if (emailType === "approved") {
       htmlBody += `
@@ -160,7 +160,7 @@ END:VCALENDAR`;
 
     // 6️⃣ Send email
     await resend.emails.send({
-      from: "Meeting Rooms <onboarding@resend.dev>",
+      from: "UUM Space Booking <onboarding@resend.dev>",
       to: email,
       subject:
         emailType === "approved"
