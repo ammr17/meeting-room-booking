@@ -27,9 +27,13 @@ serve(async (req) => {
     );
   }
 
-  const { room_id, date, slot_ids, name, email, department } = body;
+  const {
+    room_id, date, slot_ids,
+    name, email, department,
+    staff_number, purpose, 
+  } = body;
 
-  if (!room_id || !date || !slot_ids || !slot_ids.length || !name || !email || !department) {
+  if (!room_id || !date || !slot_ids || !slot_ids.length || !name || !email) {
     return new Response(
       JSON.stringify({ error: "Missing required fields" }),
       { status: 400, headers: corsHeaders }
@@ -37,19 +41,38 @@ serve(async (req) => {
   }
 
   try {
+    // Check if this room needs approval
+    const { data: roomData, error: roomError } = await supabase
+      .from("rooms")
+      .select("needs_approval")
+      .eq("id", room_id)
+      .single();
+
+    if (roomError || !roomData) {
+      return new Response(
+        JSON.stringify({ error: "Room not found" }),
+        { status: 404, headers: corsHeaders }
+      );
+    }
+
+    const needsApproval = roomData.needs_approval;
+    const initialStatus = needsApproval ? "pending" : "approved";
+
     // Generate cancel token for this booking
     const cancelToken = crypto.randomUUID();
 
     // Insert a booking row per slot
-    const inserts = slot_ids.map((slot_id) => ({
+    const inserts = slot_ids.map((slot_id: string) => ({
       room_id,
       booking_date: date,
       slot_id,
       name,
       email,
       department,
+      staff_number: staff_number || null,
+      purpose: purpose || null,
       cancel_token: cancelToken,
-      status: "pending",
+      status: initialStatus,
     }));
 
     const { error } = await supabase.from("bookings").insert(inserts);
@@ -62,7 +85,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, cancelToken }),
+      JSON.stringify({ success: true, cancelToken, needsApproval, status: initialStatus }),
       { status: 200, headers: corsHeaders }
     );
   } catch (err) {

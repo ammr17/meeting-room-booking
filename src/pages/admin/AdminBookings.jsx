@@ -767,6 +767,8 @@ const groupBookings = (rows) => {
         name: row.name,
         email: row.email,
         department: row.department,
+        staffNumber: row.staff_number,
+        purpose: row.purpose,
         status: row.status,
         createdAt: row.created_at,
         slots: [],
@@ -847,6 +849,8 @@ export default function AdminBookings() {
           name,
           email,
           department,
+          staff_number,
+          purpose,
           cancel_token,
           rooms ( name ),
           time_slots ( label, start_time, end_time )
@@ -1065,6 +1069,7 @@ export default function AdminBookings() {
                   <TableHeaderCell>Time Slot</TableHeaderCell>
                   <TableHeaderCell>User Details</TableHeaderCell>
                   <TableHeaderCell>Department</TableHeaderCell>
+                  <TableHeaderCell>Purpose</TableHeaderCell>
                   <TableHeaderCell>Status</TableHeaderCell>
                   <TableHeaderCell>Actions</TableHeaderCell>
                 </tr>
@@ -1091,9 +1096,9 @@ export default function AdminBookings() {
                         <TimeRange>
                           {b.startTime?.slice(0, 5)} – {b.endTime?.slice(0, 5)}
                         </TimeRange>
-                        <SlotDetails>
+                        {/* <SlotDetails>
                           {b.detailedSlots}
-                        </SlotDetails>
+                        </SlotDetails> */}
                       </TimeInfo>
                     </TableCell>
                     
@@ -1112,6 +1117,12 @@ export default function AdminBookings() {
                     
                     <TableCell>
                       {b.department}
+                    </TableCell>
+                    
+                    <TableCell>
+                      <div style={{ fontSize: '0.875rem', color: 'var(--admin-text)' }}>
+                        {b.purpose || <span style={{ color: 'var(--admin-text-secondary)', fontStyle: 'italic' }}>—</span>}
+                      </div>
                     </TableCell>
                     
                     <TableCell>
@@ -1151,8 +1162,8 @@ export default function AdminBookings() {
                           </ViewButton>
                         )}
                       </ActionButtonsCell>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--admin-text-secondary)', marginTop: '0.5rem' }}>
-                        Ref: {b.cancelToken.substring(0, 12)}...
+                      <div style={{ fontSize: '0.65rem', color: 'var(--admin-text-secondary)', marginTop: '0.5rem', fontFamily: 'monospace', wordBreak: 'break-all', lineHeight: '1.4', maxWidth: '160px' }}>
+                        Ref: {b.cancelToken.substring(0, 18)}<br/>{b.cancelToken.substring(18)}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -1160,7 +1171,7 @@ export default function AdminBookings() {
                 
                 {filtered.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan="7">
+                    <TableCell colSpan="8">
                       <EmptyState>
                         <AlertCircle size={48} style={{ opacity: 0.5, marginBottom: '1rem' }} />
                         <div style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--admin-text)' }}>
@@ -1254,6 +1265,16 @@ export default function AdminBookings() {
                       Department: {selectedBooking.department}
                     </div>
                   )}
+                  {selectedBooking.staffNumber && (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--admin-text-secondary)', marginTop: '0.25rem' }}>
+                      Staff/Student No: {selectedBooking.staffNumber}
+                    </div>
+                  )}
+                  {selectedBooking.purpose && (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--admin-text-secondary)', marginTop: '0.25rem' }}>
+                      Purpose: {selectedBooking.purpose}
+                    </div>
+                  )}
                 </DetailContent>
               </DetailRow>
 
@@ -1330,12 +1351,12 @@ export default function AdminBookings() {
                 <InfoLabel>Booker:</InfoLabel>
                 <InfoValue>{selectedBooking.name}</InfoValue>
               </InfoRow>
-              <InfoRow>
-                <InfoLabel>Reference:</InfoLabel>
-                <InfoValue style={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>
-                  {selectedBooking.cancelToken.substring(0, 12)}...
-                </InfoValue>
-              </InfoRow>
+              {selectedBooking.purpose && (
+                <InfoRow>
+                  <InfoLabel>Purpose:</InfoLabel>
+                  <InfoValue>{selectedBooking.purpose}</InfoValue>
+                </InfoRow>
+              )}
             </ConfirmBookingInfo>
 
             <ConfirmModalActions>

@@ -780,6 +780,7 @@ export default function AdminRooms() {
     location: "",
     facilities: "",
     is_active: true,
+    needs_approval: true,
   });
 
   // Edit room
@@ -891,12 +892,13 @@ export default function AdminRooms() {
             ? newRoom.facilities.split(",").map((f) => f.trim().toLowerCase()).filter(f => f)
             : [],
           is_active: newRoom.is_active,
+          needs_approval: newRoom.needs_approval,
           image_url: imageURL,
         },
       ]);
 
       if (!error) {
-        setNewRoom({ name: "", capacity: "", location: "", facilities: "", is_active: true });
+    setNewRoom({ name: "", capacity: "", location: "", facilities: "", is_active: true, needs_approval: true });
         setImageFile(null);
         setImagePreview(null);
         setShowAddForm(false);
@@ -931,6 +933,7 @@ export default function AdminRooms() {
             ? editRoom.facilities.split(",").map((f) => f.trim().toLowerCase()).filter(f => f)
             : [],
           is_active: editRoom.is_active,
+          needs_approval: editRoom.needs_approval,
         })
         .eq("id", id);
 
@@ -1196,6 +1199,18 @@ export default function AdminRooms() {
             </FormLabel>
           </CheckboxGroup>
 
+          <CheckboxGroup>
+            <Checkbox
+              type="checkbox"
+              id="needs_approval"
+              checked={newRoom.needs_approval}
+              onChange={(e) => setNewRoom({ ...newRoom, needs_approval: e.target.checked })}
+            />
+            <FormLabel htmlFor="needs_approval" style={{ marginBottom: 0 }}>
+              Requires admin approval
+            </FormLabel>
+          </CheckboxGroup>
+
           <FormActions>
             <SubmitButton onClick={handleAddRoomClick} disabled={addingRoom}>
               {addingRoom ? (
@@ -1281,6 +1296,17 @@ export default function AdminRooms() {
                     </FormLabel>
                   </CheckboxGroup>
 
+                  <CheckboxGroup style={{ marginTop: '0.5rem' }}>
+                    <Checkbox
+                      type="checkbox"
+                      checked={editRoom.needs_approval ?? true}
+                      onChange={(e) => setEditRoom({ ...editRoom, needs_approval: e.target.checked })}
+                    />
+                    <FormLabel style={{ marginBottom: 0 }}>
+                      Requires admin approval
+                    </FormLabel>
+                  </CheckboxGroup>
+
                   <EditActions>
                     <SaveButton onClick={() => handleUpdateRoom(room.id)} disabled={saving}>
                       {saving ? <Loader2 size={14} className="spin" /> : <Save size={14} />}
@@ -1310,6 +1336,23 @@ export default function AdminRooms() {
                           </>
                         )}
                       </RoomStatus>
+                      {room.needs_approval && (
+                        <div style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          marginTop: '4px',
+                          padding: '2px 8px',
+                          borderRadius: '12px',
+                          fontSize: '0.7rem',
+                          fontWeight: '500',
+                          background: 'rgba(245,158,11,0.1)',
+                          color: '#f59e0b',
+                          border: '1px solid rgba(245,158,11,0.3)',
+                        }}>
+                          Approval Required
+                        </div>
+                      )}
                     </div>
                   </RoomHeader>
 
@@ -1352,6 +1395,7 @@ export default function AdminRooms() {
                         location: room.location,
                         facilities: room.facilities?.join(", "),
                         is_active: room.is_active,
+                        needs_approval: room.needs_approval ?? true,
                       });
                     }}>
                       <Edit2 size={14} />

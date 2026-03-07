@@ -298,7 +298,7 @@ export default function BookingSuccess() {
     );
   }
 
-  const { room, date, slots, name, email, department, cancelToken, combinedLabel, detailedSlots } = state;
+  const { room, date, slots, name, email, department, staffNumber, purpose, cancelToken, combinedLabel, detailedSlots, needsApproval } = state;
 
   const startTime = slots
     .map((s) => s.label)
@@ -313,6 +313,7 @@ export default function BookingSuccess() {
 
   const timeLabel = combinedLabel || `${startTime} - ${endTime}`;
   const slotsList = detailedSlots || slots.map((s) => s.label).join(", ");
+  const isAutoApproved = needsApproval === false || needsApproval === "false";
 
   return (
     <Container>
@@ -406,7 +407,7 @@ export default function BookingSuccess() {
               Duration
             </DetailLabel>
             <DetailValue>
-              {slots.length} hour{slots.length > 1 ? 's' : ''}
+              {slots.length * 30} min{slots.length > 1 ? 's' : ''}
             </DetailValue>
           </DetailCard>
         </BookingDetailsGrid>
@@ -418,10 +419,26 @@ export default function BookingSuccess() {
         <UserInfoSection>
           <UserInfoCard>
             <DetailLabel>
+              <Building size={14} />
+              Purpose
+            </DetailLabel>
+            <DetailValue style={{ fontSize: '1rem' }}>{purpose || 'N/A'}</DetailValue>
+          </UserInfoCard>
+
+          <UserInfoCard>
+            <DetailLabel>
+              <User size={14} />
+              Staff / Student ID
+            </DetailLabel>
+            <DetailValue style={{ fontSize: '1rem' }}>{staffNumber || 'N/A'}</DetailValue>
+          </UserInfoCard>
+
+          <UserInfoCard>
+            <DetailLabel>
               <User size={14} />
               Name
             </DetailLabel>
-            <DetailValue>{name}</DetailValue>
+            <DetailValue style={{ fontSize: '1rem' }}>{name}</DetailValue>
           </UserInfoCard>
 
           <UserInfoCard>
@@ -429,7 +446,7 @@ export default function BookingSuccess() {
               <Mail size={14} />
               Email
             </DetailLabel>
-            <DetailValue>{email}</DetailValue>
+            <DetailValue style={{ fontSize: '1rem' }}>{email}</DetailValue>
           </UserInfoCard>
 
           <UserInfoCard>
@@ -437,7 +454,7 @@ export default function BookingSuccess() {
               <Building size={14} />
               Department
             </DetailLabel>
-            <DetailValue>{department}</DetailValue>
+            <DetailValue style={{ fontSize: '1rem' }}>{department || 'N/A'}</DetailValue>
           </UserInfoCard>
         </UserInfoSection>
       </SuccessCard>
@@ -447,15 +464,31 @@ export default function BookingSuccess() {
           <Shield size={20} />
           Booking Status
         </StatusTitle>
-        <StatusText>
-          Your booking is now <strong>pending approval</strong> from the facility administrator.
-        </StatusText>
-        <StatusText>
-          The administrator will review and approve/reject your booking within <strong>5 working days</strong>.
-        </StatusText>
-        <StatusText style={{ fontSize: '0.875rem', marginTop: '1rem' }}>
-          You will receive an email notification once your booking status is updated.
-        </StatusText>
+        {isAutoApproved ? (
+          <>
+            <StatusText>
+              Your booking is <strong>confirmed and approved</strong>!
+            </StatusText>
+            <StatusText>
+              It has been added to the <strong>SMMTC Shared Calendar</strong>. You may refer to the shared calendar portal to view all bookings.
+            </StatusText>
+            <StatusText style={{ fontSize: '0.875rem', marginTop: '1rem' }}>
+              A confirmation email has been sent to <strong>{email}</strong>.
+            </StatusText>
+          </>
+        ) : (
+          <>
+            <StatusText>
+              Your booking is now <strong>pending approval</strong> from the facility administrator.
+            </StatusText>
+            <StatusText>
+              The administrator will review and approve/reject your booking within <strong>5 working days</strong>.
+            </StatusText>
+            <StatusText style={{ fontSize: '0.875rem', marginTop: '1rem' }}>
+              You will receive an email notification once your booking status is updated.
+            </StatusText>
+          </>
+        )}
       </StatusCard>
 
       <div style={{ marginTop: '2rem' }}>

@@ -227,7 +227,7 @@ const GridContainer = styled.div`
 const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
-  min-width: 600px;
+  min-width: 0;
 `;
 
 const TableHeader = styled.thead`
@@ -236,17 +236,18 @@ const TableHeader = styled.thead`
 `;
 
 const TableHeaderCell = styled.th`
-  padding: 1rem;
+  padding: 0.4rem 0.2rem;
   text-align: center;
   font-weight: 500;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
   
   &:first-child {
     text-align: left;
-    padding-left: 1.5rem;
+    padding-left: 1rem;
   }
   
   &:last-child {
@@ -259,8 +260,9 @@ const TableRow = styled.tr`
 `;
 
 const RoomNameCell = styled.td`
-  padding: 1rem 1.5rem;
-  min-width: 250px;
+  padding: 0.75rem 1rem;
+  min-width: 120px;
+  width: 120px;
   font-weight: 600;
   color: #1a3c34;
   font-size: 1.125rem;
@@ -270,8 +272,8 @@ const RoomNameCell = styled.td`
 
 const TimeSlotCell = styled.td`
   padding: 0;
-  width: 100px;
-  height: 80px;
+  width: 44px;
+  height: 44px;
   cursor: ${props => props.clickable ? 'pointer' : 'not-allowed'};
   transition: all 0.2s ease;
   position: relative;
@@ -309,7 +311,7 @@ const SlotContent = styled.div`
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 1.25rem;
+  font-size: 0.75rem;
   color: ${props => {
     if (props.blocked) return '#c62828';
     if (props.selected) return '#ff8f00';
@@ -321,8 +323,8 @@ const SlotContent = styled.div`
 const LegendContainer = styled.div`
   display: flex;
   justify-content: center;
-  gap: 1.5rem;
-  margin: 2rem 0;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
   flex-wrap: wrap;
 `;
 
@@ -333,17 +335,17 @@ const LegendItem = styled.div`
 `;
 
 const LegendColor = styled.div`
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
   border: 1px solid rgba(0, 0, 0, 0.1);
   background: ${props => props.color};
 `;
 
 const LegendText = styled.span`
-  font-size: 0.875rem;
-  color: #333;
-  font-weight: 500;
+  font-size: 0.75rem;
+  color: #555;
+  font-weight: 400;
 `;
 
 const ActionBar = styled.div`
@@ -647,6 +649,27 @@ export default function RoomBookingDetail() {
                   </div>
                 </div>
               </DetailItem>
+
+              <DetailItem>
+                <div>
+                  <div style={{ fontSize: '0.75rem', color: '#666' }}>Booking Type</div>
+                  <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    marginTop: '4px',
+                    padding: '4px 12px',
+                    borderRadius: '12px',
+                    fontSize: '0.8rem',
+                    fontWeight: '600',
+                    background: room.needs_approval ? 'rgba(245,158,11,0.12)' : 'rgba(34,197,94,0.12)',
+                    color: room.needs_approval ? '#b45309' : '#15803d',
+                    border: `1px solid ${room.needs_approval ? 'rgba(245,158,11,0.4)' : 'rgba(34,197,94,0.4)'}`,
+                  }}>
+                    {room.needs_approval ? 'Approval Required' : 'No Approval Required'}
+                  </div>
+                </div>
+              </DetailItem>
             </DetailGrid>
             
             {room.facilities && room.facilities.length > 0 && (
@@ -689,13 +712,36 @@ export default function RoomBookingDetail() {
           Time Slot Availability
         </CardTitle>
         
+        <LegendContainer>
+          <LegendItem>
+            <LegendColor color="#c8e6c9" />
+            <LegendText>Available</LegendText>
+          </LegendItem>
+          <LegendItem>
+            <LegendColor color="#ffecb3" />
+            <LegendText>Selected</LegendText>
+          </LegendItem>
+          <LegendItem>
+            <LegendColor color="#ffcdd2" />
+            <LegendText>Booked/Unavailable</LegendText>
+          </LegendItem>
+          <LegendItem>
+            <LegendColor color="#eeeeee" />
+            <LegendText>Past Date</LegendText>
+          </LegendItem>
+        </LegendContainer>
+
         <GridContainer>
           <Table>
             <TableHeader>
               <tr>
                 <TableHeaderCell>Room</TableHeaderCell>
                 {timeSlots.map((slot) => (
-                  <TableHeaderCell key={slot.id}>{slot.label}</TableHeaderCell>
+                  <TableHeaderCell key={slot.id}>
+                    <span style={{ display: 'block', lineHeight: '1.4' }}>{slot.label.split(' - ')[0]}</span>
+                    <span style={{ display: 'block', lineHeight: '1.4' }}>-</span>
+                    <span style={{ display: 'block', lineHeight: '1.4' }}>{slot.label.split(' - ')[1]}</span>
+                  </TableHeaderCell>
                 ))}
               </tr>
             </TableHeader>
@@ -728,7 +774,7 @@ export default function RoomBookingDetail() {
                         selected={isSelected}
                         past={isPastDate}
                       >
-                        {blocked ? <X size={20} /> : isSelected ? <Check size={20} /> : ""}
+                        {blocked ? <X size={12} /> : isSelected ? <Check size={12} /> : ""}
                       </SlotContent>
                     </TimeSlotCell>
                   );
@@ -738,24 +784,6 @@ export default function RoomBookingDetail() {
           </Table>
         </GridContainer>
 
-        <LegendContainer>
-          <LegendItem>
-            <LegendColor color="#c8e6c9" />
-            <LegendText>Available</LegendText>
-          </LegendItem>
-          <LegendItem>
-            <LegendColor color="#ffecb3" />
-            <LegendText>Selected</LegendText>
-          </LegendItem>
-          <LegendItem>
-            <LegendColor color="#ffcdd2" />
-            <LegendText>Booked/Unavailable</LegendText>
-          </LegendItem>
-          <LegendItem>
-            <LegendColor color="#eeeeee" />
-            <LegendText>Past Date</LegendText>
-          </LegendItem>
-        </LegendContainer>
       </AvailabilityCard>
 
       <ActionBar>

@@ -626,6 +626,7 @@ export default function AdminCalendar() {
           name,
           email,
           department,
+          purpose,
           rooms ( name, location ),
           time_slots ( start_time, end_time, label )
         `)
@@ -663,20 +664,30 @@ export default function AdminCalendar() {
     applyFilters();
   }, [allBookings, appliedRoomFilter, appliedStatusFilter]);
 
-  // Convert filtered bookings to calendar events
+  // Convert filtered bookings to calendar events — group slots by cancel_token
   useEffect(() => {
-    const eventsData = filteredBookings.map((b) => {
-      const startTime = b.time_slots?.start_time || "00:00";
-      const endTime = b.time_slots?.end_time || "00:30";
-      
-      // Create date objects
-      const startDate = new Date(`${b.booking_date}T${startTime}`);
-      const endDate = new Date(`${b.booking_date}T${endTime}`);
-      
-      // Ensure end time is after start time
-      if (endDate <= startDate) {
-        endDate.setHours(startDate.getHours() + 1);
+    const groups = {};
+
+    filteredBookings.forEach((b) => {
+      const key = b.cancel_token;
+      const slotStart = b.time_slots?.start_time || "00:00";
+      const slotEnd   = b.time_slots?.end_time   || "00:30";
+
+      if (!groups[key]) {
+        groups[key] = {
+          ...b,
+          earliestStart: slotStart,
+          latestEnd:     slotEnd,
+        };
+      } else {
+        if (slotStart < groups[key].earliestStart) groups[key].earliestStart = slotStart;
+        if (slotEnd   > groups[key].latestEnd)     groups[key].latestEnd     = slotEnd;
       }
+    });
+
+    const eventsData = Object.values(groups).map((b) => {
+      const startDate = new Date(`${b.booking_date}T${b.earliestStart}`);
+      const endDate   = new Date(`${b.booking_date}T${b.latestEnd}`);
 
       return {
         id: b.cancel_token,
@@ -690,7 +701,8 @@ export default function AdminCalendar() {
         bookerName: b.name,
         bookerEmail: b.email,
         department: b.department,
-        slotLabel: b.time_slots?.label || `${startTime.slice(0, 5)} - ${endTime.slice(0, 5)}`,
+        purpose: b.purpose,
+        slotLabel: `${b.earliestStart.slice(0, 5)} - ${b.latestEnd.slice(0, 5)}`,
         bookingDate: b.booking_date,
         bookingDateObj: new Date(b.booking_date),
       };
@@ -1144,6 +1156,11 @@ export default function AdminCalendar() {
                   {selectedBooking.department && (
                     <div style={{ fontSize: '0.75rem', color: 'var(--admin-text-secondary)', marginTop: '0.25rem' }}>
                       {selectedBooking.department}
+                    </div>
+                  )}
+                  {selectedBooking.purpose && (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--admin-text-secondary)', marginTop: '0.25rem' }}>
+                      Purpose: <span style={{ fontWeight: '500', color: 'var(--admin-text)' }}>{selectedBooking.purpose}</span>
                     </div>
                   )}
                 </DetailContent>

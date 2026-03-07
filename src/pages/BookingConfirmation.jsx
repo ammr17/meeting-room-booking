@@ -392,6 +392,8 @@ export default function BookingConfirmation() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
+  const [staffNumber, setStaffNumber] = useState("");
+  const [purpose, setPurpose] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreed, setAgreed] = useState(false);
 
@@ -422,8 +424,8 @@ export default function BookingConfirmation() {
   const detailedSlots = sortedSlots.map((s) => s.label).join(", ");
 
   const handleBook = async () => {
-    if (!name || !email || !department) {
-        alert("Please fill in all your details.");
+    if (!purpose || !staffNumber || !name || !email) {
+        alert("Please fill in all required fields.");
         return;
     }
 
@@ -450,6 +452,8 @@ export default function BookingConfirmation() {
             name,
             email,
             department,
+            staff_number: staffNumber,
+            purpose,
           }),
         }
       );
@@ -458,7 +462,10 @@ export default function BookingConfirmation() {
 
       if (response.ok) {
         const cancelToken = data.cancelToken;
+        const needsApproval = data.needsApproval;
 
+        // emailType differs: auto-approved rooms fire "submitted" which triggers confirmed email + ICS to admin
+        // approval-needed rooms fire "submitted" which triggers pending email only
         try {
           await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-booking-email`, {
             method: "POST",
@@ -472,7 +479,7 @@ export default function BookingConfirmation() {
             }),
           });
         } catch (err) {
-          console.error("Failed to send submitted booking email:", err);
+          console.error("Failed to send booking email:", err);
         }
         
         navigate("/success", {
@@ -485,7 +492,10 @@ export default function BookingConfirmation() {
             name,
             email,
             department,
-            cancelToken: data.cancelToken, 
+            staffNumber,
+            purpose,
+            cancelToken: data.cancelToken,
+            needsApproval,
           },
         });
       } else {
@@ -580,7 +590,7 @@ export default function BookingConfirmation() {
               Duration
             </DetailLabel>
             <DetailValue>
-              {selectedSlots.length} hour{selectedSlots.length > 1 ? 's' : ''}
+              {selectedSlots.length * 30} min{selectedSlots.length > 1 ? 's' : ''}
             </DetailValue>
           </DetailCard>
         </BookingDetailsGrid>
@@ -594,6 +604,32 @@ export default function BookingConfirmation() {
 
         <FormGroup>
           <Label>
+            <Building size={14} />
+            Purpose of Booking <RequiredStar>*</RequiredStar>
+          </Label>
+          <Input
+            type="text"
+            value={purpose}
+            onChange={(e) => setPurpose(e.target.value)}
+            placeholder="e.g. Paper Review"
+          />
+        </FormGroup>
+
+        <FormGroup>
+          <Label>
+            <User size={14} />
+            Staff ID <RequiredStar>*</RequiredStar>
+          </Label>
+          <Input
+            type="text"
+            value={staffNumber}
+            onChange={(e) => setStaffNumber(e.target.value)}
+            placeholder="e.g., 901234"
+          />
+        </FormGroup>
+
+        <FormGroup>
+          <Label>
             <User size={14} />
             Full Name <RequiredStar>*</RequiredStar>
           </Label>
@@ -601,7 +637,7 @@ export default function BookingConfirmation() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Enter your full name"
+            placeholder="e.g. Ali bin Abu"
           />
         </FormGroup>
 
@@ -614,20 +650,21 @@ export default function BookingConfirmation() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email address"
+            placeholder="e.g. ali@uum.edu.my"
           />
         </FormGroup>
 
         <FormGroup>
           <Label>
             <Building size={14} />
-            Department/Unit <RequiredStar>*</RequiredStar>
+            Department/Unit
+            <span style={{ fontSize: '0.75rem', color: '#888', marginLeft: '4px', fontWeight: 'normal' }}>(Optional)</span>
           </Label>
           <Input
             type="text"
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            placeholder="e.g., Faculty of Business, Registry Department"
+            placeholder="e.g. Multimedia"
           />
         </FormGroup>
       </FormSection>
