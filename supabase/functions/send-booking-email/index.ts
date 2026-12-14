@@ -10,7 +10,7 @@ const supabase = createClient(
 );
 
 // ── Change this to the real shared Gmail before deploying ──
-const ADMIN_CALENDAR_EMAIL = "ammar.khairie@gmail.com";
+const ADMIN_CALENDAR_EMAIL = "ahadiraz@gmail.com";
 const FROM_ADDRESS = "SMMTC Booking <noreply@smmtc.cc>";
 
 const corsHeaders = {
